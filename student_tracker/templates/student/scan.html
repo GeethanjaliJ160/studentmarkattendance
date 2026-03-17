@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Scan Attendance{% endblock %}
+{% block content %}
+<div class="stagger-in" style="max-width: 500px; margin: 0 auto;">
+    <div class="card" style="text-align: center;">
+        <div style="font-size: 4rem; margin-bottom: 20px;">📷</div>
+        <h2 style="color: var(--primary);">Scan QR Code</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">
+            Enter the token from the QR code displayed by your faculty.
+            <br><small>(Integrated scanner coming soon, use manual token for now)</small>
+        </p>
+        
+        <form action="{% url 'student_scan_attendance' %}" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="token" class="form-control" placeholder="Enter Token ID" required style="text-align: center; font-size: 1.2rem; letter-spacing: 2px;">
+            </div>
+            <button type="submit" class="btn-primary-lg">Mark My Attendance</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

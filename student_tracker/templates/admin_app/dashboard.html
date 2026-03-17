@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="center-container stagger-in">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+        <div>
+            <h1 style="margin: 0; color: var(--text-main); font-size: 2rem;">Administrator Control Panel</h1>
+            <p style="color: var(--text-muted); margin: 5px 0 0;">System-wide overview and administrative management.</p>
+        </div>
+        <div style="background: #fee2e2; padding: 8px 15px; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid #fecaca; font-size: 0.9rem; font-weight: 600; color: #b91c1c;">
+            System Status: Active
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 40px;">
+        <div class="stat-card">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Total Users</span>
+            <h2 style="font-size: 2.5rem; margin: 15px 0; color: var(--primary);">1,248</h2>
+            <p style="margin: 0; color: #10b981; font-size: 0.85rem; font-weight: 600;">↑ 12 new this week</p>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--secondary);">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Active Sessions</span>
+            <h2 style="font-size: 2.5rem; margin: 15px 0; color: var(--secondary);">86</h2>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem;">Currently logged in</p>
+        </div>
+        <div class="stat-card" style="border-left-color: #f59e0b;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">System Alerts</span>
+            <h2 style="font-size: 2.5rem; margin: 15px 0; color: #d97706;">03</h2>
+            <p style="margin: 0; color: #b91c1c; font-size: 0.85rem; font-weight: 600;">Requires attention</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;">
+        <a href="{% url 'manage_faculty' %}" class="nav-card" style="border-left: 4px solid var(--primary);">
+            <div class="icon">👨‍🏫</div>
+            <h3 style="margin: 0;">Manage Faculty</h3>
+            <p style="color: var(--text-muted); margin: 0;">Add, edit, or remove faculty members and manage their system permissions.</p>
+            <div style="margin-top: 10px; color: var(--primary); font-weight: 600;">Faculty Directory →</div>
+        </a>
+
+        <a href="{% url 'manage_students' %}" class="nav-card" style="border-left: 4px solid #10b981;">
+            <div class="icon">🎓</div>
+            <h3 style="margin: 0;">Manage Students</h3>
+            <p style="color: var(--text-muted); margin: 0;">Enroll new students, update profiles, and manage academic batches.</p>
+            <div style="margin-top: 10px; color: #10b981; font-weight: 600;">Student Directory →</div>
+        </a>
+
+        <a href="{% url 'bulk_upload' %}" class="nav-card" style="border-left: 4px solid #8b5cf6;">
+            <div class="icon">🚀</div>
+            <h3 style="margin: 0;">Bulk Operations</h3>
+            <p style="color: var(--text-muted); margin: 0;">Import hundreds of students and faculty members instantly via Excel templates.</p>
+            <div style="margin-top: 10px; color: #8b5cf6; font-weight: 600;">Start Bulk Upload →</div>
+        </a>
+
+        <a href="#" class="nav-card" style="border-left: 4px solid #f59e0b; opacity: 0.7;">
+            <div class="icon">📊</div>
+            <h3 style="margin: 0;">Static Reports</h3>
+            <p style="color: var(--text-muted); margin: 0;">View detailed performance reports and attendance summaries across courses.</p>
+            <div style="margin-top: 10px; color: #d97706; font-weight: 600;">Reports Coming Soon...</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

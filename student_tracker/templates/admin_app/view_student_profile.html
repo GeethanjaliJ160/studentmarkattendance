@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Student Profile - Admin Portal{% endblock %}
+{% block content %}
+<div class="center-container stagger-in">
+    <div class="page-header">
+        <div>
+            <h2>Academic Profile: {{ target_user.first_name }}</h2>
+            <p style="color: var(--text-muted);">Enrollment: {{ student_profile.enrollment_number }} | Course: {{ student_profile.course.name|default:"Not Assigned" }}</p>
+        </div>
+        <a href="{% url 'manage_students' %}" class="btn-secondary-outline">Back to Records</a>
+    </div>
+
+    <!-- Stats Overview (Glassy style matching Student Dashboard) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 40px;">
+        <div class="stat-card">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Attendance</span>
+            <h2 style="font-size: 2.8rem; margin: 15px 0;">{{ overall_percentage }}%</h2>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">{{ total_present }} of {{ total_sessions }} sessions attended</p>
+        </div>
+
+        <div class="stat-card" style="border-left-color: #8b5cf6;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Academic Performance</span>
+            <h2 style="font-size: 2.8rem; margin: 15px 0;">{{ marks_percentage }}%</h2>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Average across all internal and semester exams</p>
+        </div>
+
+        <div class="stat-card" style="border-left-color: #10b981;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Estimated CGPA</span>
+            <h2 style="font-size: 2.8rem; margin: 15px 0;">{{ cgpa }}</h2>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Projected institutional grade point average</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px);">
+        <h3 style="margin-top: 0; color: var(--primary);">Enrolled Classes</h3>
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th>Class Name</th>
+                    <th>Semester</th>
+                    <th>Subject List</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in enrolled_classes %}
+                <tr>
+                    <td style="font-weight: 600;">{{ entry.name }}</td>
+                    <td>{{ entry.semester }}</td>
+                    <td>
+                        {% for sub in entry.subjects.all %}
+                            <span style="background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; margin-right: 5px;">{{ sub.name }}</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 20px;">No enrolled classes found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

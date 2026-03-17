@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Dashboard{% endblock %}
+{% block content %}
+<div class="center-container stagger-in">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+        <div>
+            <h1 style="margin: 0; color: var(--text-main); font-size: 2rem;">Faculty Dashboard</h1>
+            <p style="color: var(--text-muted); margin: 5px 0 0;">Manage your classes, students, and academic records.</p>
+        </div>
+        <div style="background: var(--surface); padding: 8px 15px; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); font-size: 0.9rem; font-weight: 600; color: var(--primary);">
+            Semester: Spring 2024
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+        <a href="{% url 'faculty_assigned_classes' %}" class="nav-card">
+            <div class="icon">📚</div>
+            <h3 style="margin: 0; color: var(--text-main);">Assigned Classes</h3>
+            <p style="color: var(--text-muted); margin: 0; line-height: 1.6;">View your list of assigned modules and student rosters for the current semester.</p>
+            <div style="margin-top: 10px; color: var(--primary); font-weight: 600; font-size: 0.9rem;">View Classes →</div>
+        </a>
+
+        <a href="{% url 'faculty_mark_attendance' %}" class="nav-card">
+            <div class="icon">✅</div>
+            <h3 style="margin: 0; color: var(--text-main);">Mark Attendance</h3>
+            <p style="color: var(--text-muted); margin: 0; line-height: 1.6;">Quickly record student attendance using QR codes or manual entry for each session.</p>
+            <div style="margin-top: 10px; color: var(--primary); font-weight: 600; font-size: 0.9rem;">Start Tracking →</div>
+        </a>
+
+        <a href="{% url 'faculty_update_marks' %}" class="nav-card">
+            <div class="icon">📝</div>
+            <h3 style="margin: 0; color: var(--text-main);">Update Marks</h3>
+            <p style="color: var(--text-muted); margin: 0; line-height: 1.6;">Upload or update internal assessment scores and final semester examination results.</p>
+            <div style="margin-top: 10px; color: var(--primary); font-weight: 600; font-size: 0.9rem;">Manage Grades →</div>
+        </a>
+    </div>
+
+    <div style="margin-top: 40px; background: white; padding: 25px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+        <h3 style="margin-top: 0; color: var(--text-main);">Recent Class Performance</h3>
+        <p style="color: var(--text-muted);">An overview of the average attendance across your classes this week.</p>
+        
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px;">
+            {% for stat in class_stats %}
+            <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem;">
+                    <span>{{ stat.name }} ({{ stat.course }})</span>
+                    <strong>{{ stat.attendance_perc }}%</strong>
+                </div>
+                <div style="width: 100%; height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden;">
+                    <div style="width: {{ stat.attendance_perc }}%; height: 100%; background: var(--primary);"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No active class performance data available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

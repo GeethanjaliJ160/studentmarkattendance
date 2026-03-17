@@ -1,0 +1,96 @@
+{% load attendance_extras %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table class="premium-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Performance Record</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            {% with marks=marks_map|get_item:student.id %}
+            <tr>
+                <td style="font-weight: 600;">
+                    <button class="btn-text" onclick="toggleEdit('{{ student.id }}')" style="color: var(--text-main); font-weight: 700; border: none; background: none; cursor: pointer; padding: 0;">
+                        {{ student.username }}
+                    </button>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Roll: #{{ student.id }}</div>
+                </td>
+                <td>
+                    <div id="display_{{ student.id }}" style="font-weight: 700; color: var(--primary);">
+                        {% if marks %}{{ marks.0 }} / {{ marks.1 }}{% else %}<span style="opacity: 0.5;">Not Recorded</span>{% endif %}
+                    </div>
+                </td>
+                <td style="text-align: right;">
+                    <button class="btn-primary-lg" style="width: auto; padding: 5px 12px; font-size: 0.8rem;" onclick="toggleEdit('{{ student.id }}')">
+                        🖋️ Edit
+                    </button>
+                </td>
+            </tr>
+            <tr id="edit_row_{{ student.id }}" style="display: none; background: #f0f7ff;">
+                <td colspan="3" style="padding: 20px;">
+                    <div style="display: flex; gap: 15px; align-items: flex-end;">
+                        <input type="hidden" name="student_id" value="{{ student.id }}">
+                        <div class="form-group" style="margin: 0; flex: 1;">
+                            <label class="form-label" style="font-size: 0.7rem;">Marks Obtained</label>
+                            <input type="number" id="mo_{{ student.id }}" class="form-control" value="{{ marks.0 }}" placeholder="Obtained">
+                        </div>
+                        <div class="form-group" style="margin: 0; flex: 1;">
+                            <label class="form-label" style="font-size: 0.7rem;">Total Marks</label>
+                            <input type="number" id="tm_{{ student.id }}" class="form-control" value="{% if marks %}{{ marks.1 }}{% else %}100{% endif %}" readonly>
+                        </div>
+                        <button class="btn-primary-lg" style="width: auto; padding: 10px 20px;" onclick="saveSingle('{{ student.id }}')">Save</button>
+                        <button class="btn-secondary-outline" style="width: auto; padding: 10px 20px;" onclick="toggleEdit('{{ student.id }}')">Cancel</button>
+                    </div>
+                    <div id="status_{{ student.id }}" style="margin-top: 5px;"></div>
+                </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function toggleEdit(id) {
+        const row = document.getElementById('edit_row_' + id);
+        row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+        // Auto-fill max marks from setup if empty
+        if (!document.getElementById('mo_' + id).value) {
+            document.getElementById('tm_' + id).value = document.getElementById('display_max_marks').textContent;
+        }
+    }
+
+    function saveSingle(id) {
+        const mo = document.getElementById('mo_' + id).value;
+        const tm = document.getElementById('tm_' + id).value;
+        const exam = document.getElementById('display_exam_label').textContent;
+        const subId = document.getElementById('setup_subject').value;
+
+        if (!mo) return alert('Enter marks');
+
+        const formData = new FormData();
+        formData.append('student_id', id);
+        formData.append('subject_id', subId);
+        formData.append('exam_type', exam);
+        formData.append('marks_obtained', mo);
+        formData.append('total_marks', tm);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch('{% url "faculty_save_student_mark" %}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('status_' + id).innerHTML = html;
+            document.getElementById('display_' + id).textContent = mo + ' / ' + tm;
+            setTimeout(() => {
+                toggleEdit(id);
+                document.getElementById('status_' + id).innerHTML = '';
+            }, 800);
+        });
+    }
+</script>

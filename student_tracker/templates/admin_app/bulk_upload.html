@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Data Upload - Admin{% endblock %}
+{% block content %}
+<div class="center-container stagger-in">
+    <div class="page-header">
+        <h2>Bulk Data Operations</h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn-secondary-outline">Back to Panel</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <!-- Student Upload Card -->
+        <div class="card premium-card" style="border-top: 5px solid var(--primary);">
+            <div style="font-size: 2.5rem; margin-bottom: 20px;">🎓</div>
+            <h3>Bulk Student Onboarding</h3>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Upload student profiles, link them to the system, and assign courses automatically.</p>
+            
+            <div style="background: #f8fbff; padding: 15px; border-radius: var(--radius); margin-bottom: 25px; border: 1px dashed var(--border);">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">REQUIRED COLUMNS:</span>
+                <p style="font-size: 0.8rem; margin: 5px 0;">Full Name, Email, Reg No, Course Name, Semester</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="upload_type" value="student">
+                <div class="form-group">
+                    <input type="file" name="excel_file" accept=".xlsx, .xls" class="form-control" required>
+                </div>
+                <button type="submit" class="btn-primary-lg">Upload Student Roster</button>
+            </form>
+        </div>
+
+        <!-- Faculty Upload Card -->
+        <div class="card premium-card" style="border-top: 5px solid var(--secondary);">
+            <div style="font-size: 2.5rem; margin-bottom: 20px;">👨‍🏫</div>
+            <h3>Faculty Enrollment</h3>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Batch create faculty accounts and assign their respective courses in one go.</p>
+
+            <div style="background: #f8fbff; padding: 15px; border-radius: var(--radius); margin-bottom: 25px; border: 1px dashed var(--border);">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--secondary);">REQUIRED COLUMNS:</span>
+                <p style="font-size: 0.8rem; margin: 5px 0;">Full Name, Email, Employee ID, Course Name</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="upload_type" value="faculty">
+                <div class="form-group">
+                    <input type="file" name="excel_file" accept=".xlsx, .xls" class="form-control" required>
+                </div>
+                <button type="submit" class="btn-primary-lg" style="background: var(--secondary);">Upload Faculty List</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .premium-card {
+        transition: transform 0.3s;
+    }
+    .premium-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Login - Student Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper stagger-in">
+    <div class="auth-card">
+        <div style="display: flex; border-bottom: 2px solid rgba(255,255,255,0.05); margin-bottom: 30px;">
+            <button onclick="switchAccess('user')" id="tab-user" style="flex: 1; padding: 15px; background: none; border: none; color: white; font-weight: 700; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">User Access</button>
+            <button onclick="switchAccess('admin')" id="tab-admin" style="flex: 1; padding: 15px; background: none; border: none; color: rgba(255,255,255,0.4); font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">System Admin</button>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" id="login-form">
+            {% csrf_token %}
+            <input type="hidden" name="login_type" id="login_type" value="email">
+            
+            <!-- Shared Toggle for Mail/Reg for User Access -->
+            <div id="user-toggle-container" style="display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.1); padding: 5px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1);">
+                <button type="button" id="toggle-email" class="login-toggle-btn active" onclick="switchLogin('email')" style="margin: 0; padding: 10px; font-size: 0.9rem; border-radius: 25px; border: none; cursor: pointer; flex: 1; font-weight: 600;">Mail ID</button>
+                <button type="button" id="toggle-reg" class="login-toggle-btn" onclick="switchLogin('reg')" style="margin: 0; padding: 10px; font-size: 0.9rem; border-radius: 25px; border: none; cursor: pointer; flex: 1; font-weight: 600; background: transparent; color: rgba(255,255,255,0.5);">Register ID</button>
+            </div>
+
+            <div class="form-group" id="identifier-group">
+                <label id="identifier-label" class="form-label">Email Address</label>
+                <input type="text" name="identifier" id="identifier-input" class="form-control" placeholder="example@university.com" required>
+            </div>
+            
+            <div class="form-group" id="role-group">
+                <label class="form-label">Access Role</label>
+                <select name="role" id="role-select" class="form-control" required style="cursor: pointer;">
+                    <option value="student">🎓 Student</option>
+                    <option value="faculty">👨‍🏫 Faculty</option>
+                    <option id="role-admin-opt" value="admin" style="display: none;">🔒 Admin</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label class="form-label" style="margin-bottom: 0;">Password</label>
+                    <a href="{% url 'forgot_password' %}" style="font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 600;">Forgot?</a>
+                </div>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary-lg" style="margin-top: 10px;">Sign In</button>
+        </form>
+
+        <style>
+            .login-toggle-btn {
+                transition: all 0.3s ease;
+                flex: 1;
+                background: transparent;
+                color: rgba(255,255,255,0.5);
+            }
+            .login-toggle-btn.active {
+                background: var(--primary) !important;
+                color: white !important;
+            }
+        </style>
+
+        <script>
+            function switchAccess(type) {
+                const userTab = document.getElementById('tab-user');
+                const adminTab = document.getElementById('tab-admin');
+                const userToggle = document.getElementById('user-toggle-container');
+                const roleSelect = document.getElementById('role-select');
+                const adminOpt = document.getElementById('role-admin-opt');
+                const label = document.getElementById('identifier-label');
+                const input = document.getElementById('identifier-input');
+
+                if (type === 'admin') {
+                    adminTab.style.color = 'white';
+                    adminTab.style.borderBottomColor = 'var(--primary)';
+                    userTab.style.color = 'rgba(255,255,255,0.4)';
+                    userTab.style.borderBottomColor = 'transparent';
+                    userToggle.style.display = 'none';
+                    
+                    // Admin mode: Fixed role, use email
+                    adminOpt.style.display = 'block';
+                    roleSelect.value = 'admin';
+                    roleSelect.disabled = true; // Make it manual entry feel by hiding dropdown? No, user said manual entry for email/pass.
+                    
+                    // Hidden input for role since select is disabled
+                    if(!document.getElementById('hidden-role')){
+                        const hiddenRole = document.createElement('input');
+                        hiddenRole.type = 'hidden';
+                        hiddenRole.name = 'role';
+                        hiddenRole.value = 'admin';
+                        hiddenRole.id = 'hidden-role';
+                        document.getElementById('login-form').appendChild(hiddenRole);
+                    }
+
+                    label.textContent = 'Admin Email Address';
+                    input.placeholder = 'admin@university.edu';
+                    input.type = 'email';
+                } else {
+                    userTab.style.color = 'white';
+                    userTab.style.borderBottomColor = 'var(--primary)';
+                    adminTab.style.color = 'rgba(255,255,255,0.4)';
+                    adminTab.style.borderBottomColor = 'transparent';
+                    userToggle.style.display = 'flex';
+                    
+                    adminOpt.style.display = 'none';
+                    roleSelect.disabled = false;
+                    roleSelect.value = 'student';
+                    
+                    const hiddenRole = document.getElementById('hidden-role');
+                    if(hiddenRole) hiddenRole.remove();
+
+                    switchLogin(document.getElementById('login_type').value);
+                }
+            }
+
+            function switchLogin(type) {
+                const emailBtn = document.getElementById('toggle-email');
+                const regBtn = document.getElementById('toggle-reg');
+                const label = document.getElementById('identifier-label');
+                const input = document.getElementById('identifier-input');
+                const loginType = document.getElementById('login_type');
+
+                loginType.value = type;
+
+                if (type === 'email') {
+                    emailBtn.classList.add('active');
+                    regBtn.classList.remove('active');
+                    label.textContent = 'Email Address';
+                    input.placeholder = 'example@university.com';
+                    input.type = 'email';
+                } else {
+                    regBtn.classList.add('active');
+                    emailBtn.classList.remove('active');
+                    label.textContent = 'Register ID / Employee ID';
+                    input.placeholder = 'Enter Reg No or ID';
+                    input.type = 'text';
+                }
+            }
+
+            // Pre-select tab if tab parameter is present in URL
+            window.onload = function() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const tab = urlParams.get('tab');
+                const role = urlParams.get('role');
+                
+                // Ensure inputs are empty by default for manual entry
+                const inputs = document.querySelectorAll('input:not([type="hidden"])');
+                inputs.forEach(input => input.value = '');
+
+                if (tab === 'admin' || role === 'admin') {
+                    switchAccess('admin');
+                } else if (tab === 'user') {
+                    switchAccess('user');
+                } else if (role) {
+                    const roleSelect = document.getElementById('role-select');
+                    if (roleSelect) {
+                        roleSelect.value = role;
+                    }
+                }
+            }
+        </script>
+        
+        <div style="text-align: center; margin-top: 30px; font-size: 0.95rem; color: var(--text-muted);">
+            New to the system? <a href="{% url 'signup' %}" style="color: var(--primary); text-decoration: none; font-weight: 700;">Create Account</a>
+        </div>
+
+        <div style="margin-top: 40px; text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(255, 255, 255, 0.5); font-weight: 600;"></span>
+                <span style="background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.5px;"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

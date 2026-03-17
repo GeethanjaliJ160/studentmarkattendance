@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Update Marks{% endblock %}
+{% block content %}
+<div class="stagger-in">
+    <div class="page-header">
+        <div>
+            <h2>Academic Marks Management</h2>
+            <p style="color: var(--text-muted); margin-top: 5px;">Configure examinations and record student performance.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-primary-lg" style="width: auto; padding: 10px 20px; border-radius: 30px;" onclick="showSetup()">
+                <span style="font-size: 1.2rem; margin-right: 5px;">+</span> New Session
+            </button>
+            <a href="{% url 'faculty_dashboard' %}" class="btn-secondary-outline">Back</a>
+        </div>
+    </div>
+
+    <!-- Step 1: Configuration -->
+    <div id="mark_setup_section" class="card fade-in" style="display: none; border-top: 4px solid var(--primary);">
+        <h3 style="margin-bottom: 20px; color: var(--primary);">Step 1: Exam Configuration</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">Exam Type</label>
+                <select class="form-control" id="setup_exam_type">
+                    <option value="Internal 1">Internal 1</option>
+                    <option value="Internal 2">Internal 2</option>
+                    <option value="Internal 3">Internal 3</option>
+                    <option value="Semester 1">Semester 1</option>
+                    <option value="Semester 2">Semester 2</option>
+                    <option value="Semester 3">Semester 3</option>
+                    <option value="Semester 4">Semester 4</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Total Marks</label>
+                <input type="number" id="setup_total_marks" class="form-control" value="100">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Class</label>
+                <select class="form-control" id="setup_class">
+                    <option value="">Select Class</option>
+                    {% for class in classes %}
+                        <option value="{{ class.id }}">{{ class.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <select class="form-control" id="setup_subject">
+                    <option value="">Select Subject</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="btn-secondary-outline" onclick="hideSetup()">Cancel</button>
+            <button class="btn-primary-lg" style="width: auto; padding: 10px 30px;" onclick="initializeMarking()">Generate Sheet</button>
+        </div>
+    </div>
+
+    <!-- Step 2: Roster -->
+    <div id="mark_roster_section" class="fade-in" style="margin-top: 30px; display: none;">
+        <div style="background: var(--surface); padding: 15px 25px; border-radius: 15px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span id="display_exam_label" class="badge" style="background: var(--primary-light); color: var(--primary); font-size: 0.9rem;">Internal 1</span>
+                <span id="display_subject_label" style="font-weight: 700; font-size: 1.1rem; margin-left: 10px; color: var(--text-main);">Machine Learning</span>
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.9rem;">
+                Max Marks: <strong id="display_max_marks" style="color: var(--primary);">100</strong>
+            </div>
+        </div>
+        <div id="roster_content"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty_state" class="card" style="text-align: center; padding: 60px; background: #f8fbff; border: 2px dashed var(--border);">
+        <div style="font-size: 4rem; opacity: 0.2; margin-bottom: 20px;">🖋️</div>
+        <p style="color: var(--text-muted); font-size: 1.1rem;">Click <strong>+ New Session</strong> to start recording marks for an exam.</p>
+    </div>
+</div>
+
+<script>
+    const classSubjects = {
+        {% for class in classes %}
+            "{{ class.id }}": [
+                {% for subject in class.subjects.all %}
+                    {"id": "{{ subject.id }}", "name": "{{ subject.name }}"},
+                {% endfor %}
+            ],
+        {% endfor %}
+    };
+
+    document.getElementById('setup_class').addEventListener('change', function() {
+        const classId = this.value;
+        const subSelect = document.getElementById('setup_subject');
+        subSelect.innerHTML = '<option value="">Select Subject</option>';
+        if (classId && classSubjects[classId]) {
+            classSubjects[classId].forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                subSelect.appendChild(opt);
+            });
+        }
+    });
+
+    function showSetup() {
+        document.getElementById('mark_setup_section').style.display = 'block';
+        document.getElementById('empty_state').style.display = 'none';
+        document.getElementById('mark_roster_section').style.display = 'none';
+    }
+
+    function hideSetup() {
+        document.getElementById('mark_setup_section').style.display = 'none';
+        if (document.getElementById('mark_roster_section').style.display !== 'block') {
+            document.getElementById('empty_state').style.display = 'block';
+        }
+    }
+
+    function initializeMarking() {
+        const exam = document.getElementById('setup_exam_type').value;
+        const total = document.getElementById('setup_total_marks').value;
+        const classId = document.getElementById('setup_class').value;
+        const subId = document.getElementById('setup_subject').value;
+        const subName = document.getElementById('setup_subject').options[document.getElementById('setup_subject').selectedIndex].text;
+
+        if (!classId || !subId) return alert('Please complete the setup');
+
+        document.getElementById('display_exam_label').textContent = exam;
+        document.getElementById('display_subject_label').textContent = subName;
+        document.getElementById('display_max_marks').textContent = total;
+
+        fetch(`/faculty/get-mark-roster/?class_id=${classId}&subject_id=${subId}&exam_type=${exam}`)
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('roster_content').innerHTML = html;
+                document.getElementById('mark_setup_section').style.display = 'none';
+                document.getElementById('mark_roster_section').style.display = 'block';
+            });
+    }
+</script>
+{% endblock %}

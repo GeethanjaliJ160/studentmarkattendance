@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Assigned Classes{% endblock %}
+{% block content %}
+<div class="stagger-in">
+    <div class="page-header">
+        <h2>Assigned Classes</h2>
+        <a href="{% url 'faculty_dashboard' %}" class="btn-secondary-outline">Back to Dashboard</a>
+    </div>
+    
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th>Class Name</th>
+                    <th>Semester</th>
+                    <th>Subjects</th>
+                    <th>Students</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for class in classes %}
+                <tr>
+                    <td style="font-weight: 600;">{{ class.name }}</td>
+                    <td>{{ class.semester }}{% if class.semester == 1 %}st{% elif class.semester == 2 %}nd{% elif class.semester == 3 %}rd{% else %}th{% endif %} Sem</td>
+                    <td>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                            {% for sub in class.subjects.all %}
+                                <span style="background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.85em; font-weight: 600;">{{ sub.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>{{ class.students.count }}</td>
+                    <td>
+                        <a href="{% url 'faculty_get_roster' %}?class_id={{ class.id }}" style="color: var(--primary); text-decoration: none; font-weight: 700;">View Roster</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">No classes assigned yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

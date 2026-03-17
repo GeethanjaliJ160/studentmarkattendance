@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Student - Admin Portal{% endblock %}
+{% block content %}
+<div class="center-container stagger-in">
+    <div class="page-header" style="justify-content: center; text-align: center; flex-direction: column;">
+        <h2>{{ action }} Student Record</h2>
+        <p style="color: var(--text-muted);">Manage academic enrollment details.</p>
+    </div>
+
+    <div class="auth-card" style="margin: 0 auto; background: rgba(255, 255, 255, 0.7);">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Alice Smith" value="{{ student.user.first_name }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Register Number</label>
+                <input type="text" name="reg_no" class="form-control" placeholder="STU2024001" value="{{ student.enrollment_number }}" {% if action == 'Edit' %}readonly style="background: rgba(0,0,0,0.05);"{% endif %} required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="alice@university.edu" value="{{ student.user.email }}" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Course / Program</label>
+                    <select name="course" class="form-control" required>
+                        <option value="">-- Select Course --</option>
+                        {% for course in courses %}
+                            <option value="{{ course.pk }}" {% if student.course.pk == course.pk %}selected{% endif %}>{{ course.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Semester</label>
+                    <input type="number" name="semester" class="form-control" placeholder="1" value="{{ student.semester }}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">{% if action == 'Edit' %}New Password (Optional){% else %}Temporary Password{% endif %}</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" {% if action == 'Add' %}required{% endif %}>
+                {% if action == 'Edit' %}<small style="color: var(--text-muted); font-size: 0.75rem;">Leave blank to keep current password.</small>{% endif %}
+            </div>
+            
+            <button type="submit" class="btn-primary-lg" style="margin-top: 20px;">{{ action }} Student Record</button>
+            <a href="{% url 'manage_students' %}" style="display: block; text-align: center; margin-top: 20px; text-decoration: none; color: var(--text-muted); font-weight: 600;">Cancel and Return</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

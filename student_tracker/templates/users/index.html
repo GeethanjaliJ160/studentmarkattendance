@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Student Mark & Attendance Tracker{% endblock %}
+{% block content %}
+<div class="center-container stagger-in">
+    <!-- Hero Section -->
+    <section class="hero-section" style="background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), url('{% static 'images/university.jpeg' %}') center/cover no-repeat; text-align: center; border: none; padding: 120px 40px; border-radius: 40px;">
+        <h1 style="font-size: 3.8rem; color: #f8fafc; line-height: 1.1; margin-bottom: 25px; font-weight: 800; background: linear-gradient(white, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Precision in Academic <span style="color: var(--primary);">Tracking</span></h1>
+        <p style="font-size: 1.35rem; color: #94a3b8; max-width: 800px; margin: 0 auto 40px; line-height: 1.6; font-weight: 500;">
+            A unified ecosystem for students and faculty. Manage mark records, attendance, and analytics with institutional security and real-time visibility.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 20px;">
+            <a href="{% url 'login' %}?tab=user" class="btn-primary-lg" style="width: auto; padding: 18px 45px; border-radius: 50px; font-size: 1.1rem;">User Access</a>
+            <a href="{% url 'login' %}?tab=admin" class="btn-secondary-outline" style="padding: 18px 45px; border-radius: 50px; font-size: 1.1rem; background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); color: #94a3b8;">System Admin</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <div id="features" style="margin-bottom: 100px;">
+        <div class="section-header">
+            <h2>Our Core <span style="color: var(--primary);">Features</span></h2>
+            <div class="accent-line"></div>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="feature-item">
+                <div style="font-size: 3rem; margin-bottom: 20px;">⚡</div>
+                <h3>Real-time Tracking</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">Mark attendance and record scores instantly with automated cloud synchronization.</p>
+            </div>
+            
+            <div class="feature-item">
+                <div style="font-size: 3rem; margin-bottom: 20px;">📊</div>
+                <h3>Advanced Analytics</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">Gain visibility into academic trends with beautiful, interactive performance charts.</p>
+            </div>
+            
+            <div class="feature-item">
+                <div style="font-size: 3rem; margin-bottom: 20px;">🛡️</div>
+                <h3>Enterprise Security</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">Multi-factor authentication and role-based access control for institutional data protection.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" style="padding: 100px 40px; background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border-radius: var(--radius-lg); margin-top: 60px; border: 1px solid var(--border);">
+        <div style="max-width: 900px; margin: 0 auto; text-align: center;">
+            <h2 style="color: var(--primary); font-size: 2.8rem; margin-bottom: 25px; font-weight: 700; background: linear-gradient(to right, var(--primary), #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">About the System</h2>
+            <p style="font-size: 1.25rem; color: var(--text-muted); line-height: 1.9; margin-bottom: 30px;">
+                Our Student Tracking System is a holistic academic management solution built to bridge the gap between administrative oversight and student success. Using a robust Django backend and a modern MySQL data warehouse, we offer a seamless interface for all university stakeholders.
+            </p>
+            <div style="background: rgba(59, 130, 246, 0.1); color: var(--primary); padding: 15px 30px; border-radius: 30px; display: inline-block; font-weight: 700; font-size: 0.9rem; border: 1px solid var(--primary-light);">
+                CORE WEB TECHNOLOGIES • ZERO EXTERNAL FRAMEWORKS • MAXIMUM PERFORMANCE
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" style="padding: 100px 0;">
+        <div class="section-header">
+            <h2>Contact Support</h2>
+            <p style="color: var(--text-muted); margin-top: 10px;">Have questions? Our team is here to help.</p>
+        </div>
+        
+        <div class="contact-form-container">
+            <form style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);">Full Name</label>
+                    <input type="text" placeholder="Enter your name" required style="width: 100%; padding: 14px 18px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius); color: white; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: inherit;" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 4px rgba(56, 189, 248, 0.2)'; this.style.background='rgba(255, 255, 255, 0.12)'" onblur="this.style.borderColor='rgba(255, 255, 255, 0.15)'; this.style.boxShadow='none'; this.style.background='rgba(255, 255, 255, 0.07)'">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);">Email Address</label>
+                    <input type="email" placeholder="Enter your email" required style="width: 100%; padding: 14px 18px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius); color: white; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: inherit;" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 4px rgba(56, 189, 248, 0.2)'; this.style.background='rgba(255, 255, 255, 0.12)'" onblur="this.style.borderColor='rgba(255, 255, 255, 0.15)'; this.style.boxShadow='none'; this.style.background='rgba(255, 255, 255, 0.07)'">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);">Message</label>
+                    <textarea placeholder="How can we help you?" rows="5" required style="width: 100%; padding: 14px 18px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius); color: white; outline: none; resize: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: inherit;" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 4px rgba(56, 189, 248, 0.2)'; this.style.background='rgba(255, 255, 255, 0.12)'" onblur="this.style.borderColor='rgba(255, 255, 255, 0.15)'; this.style.boxShadow='none'; this.style.background='rgba(255, 255, 255, 0.07)'"></textarea>
+                </div>
+                <button type="submit" style="background: var(--primary); color: white; border: none; padding: 16px; border-radius: var(--radius); font-weight: 700; cursor: pointer; font-size: 1rem; transition: background 0.3s;">Send Message</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up - Student Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper stagger-in">
+    <div class="auth-card" style="max-width: 500px;">
+        <h2>Create Account</h2>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">ID / Register No</label>
+                    <input type="text" name="reg_no" class="form-control" placeholder="REG2024001" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="john@university.edu" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Register As</label>
+                <select name="role" class="form-control" required style="cursor: pointer;">
+                    <option value="student">🎓 Student</option>
+                    <option value="faculty">👨‍🏫 Faculty</option>
+                </select>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary-lg" style="margin-top: 10px;">Create Account</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 30px; font-size: 0.95rem; color: var(--text-muted);">
+            Already registered? <a href="{% url 'login' %}" style="color: var(--primary); text-decoration: none; font-weight: 700;">Login Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

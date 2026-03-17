@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance{% endblock %}
+{% block content %}
+<div class="stagger-in">
+    <div class="page-header">
+        <h2>Mark Attendance</h2>
+        <a href="{% url 'faculty_dashboard' %}" class="btn-secondary-outline">Back to Dashboard</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+        <!-- Generate QR Code Box -->
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">📲</div>
+            <h3 style="margin-top: 0; color: var(--text-main);">Generate Session QR</h3>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Allow students to scan and mark attendance automatically.</p>
+            
+            <form action="{% url 'faculty_create_session' %}" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <select name="class_id" class="form-control" required id="qr_class_select">
+                        <option value="">Select Class</option>
+                        {% for class in classes %}
+                            <option value="{{ class.id }}">{{ class.name }} - Sem {{ class.semester }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select name="subject_id" class="form-control" required id="qr_subject_select">
+                        <option value="">Select Subject</option>
+                        <!-- Subjects will be loaded here via JS based on class -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Active For (Minutes)</label>
+                    <input type="number" name="minutes" class="form-control" value="5" min="1" max="60">
+                </div>
+                <button type="submit" class="btn-primary-lg" style="padding: 12px;">Generate Dynamic QR</button>
+            </form>
+            
+            {% if request.GET.session_token %}
+            <div style="margin-top: 30px; padding: 20px; background: white; border-radius: var(--radius); border: 2px solid var(--primary); min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div id="qrcode-container"></div>
+                <p style="margin-top: 15px; font-weight: 600; color: var(--primary);">Session Token: {{ request.GET.session_token }}</p>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+                <script>
+                    new QRCode(document.getElementById("qrcode-container"), {
+                        text: "{{ request.GET.session_token }}",
+                        width: 180,
+                        height: 180
+                    });
+                </script>
+            </div>
+            {% else %}
+            <div style="margin-top: 30px; padding: 20px; background: #f8fbff; border-radius: var(--radius); border: 2px dashed var(--border); color: var(--text-muted); min-height: 200px; display: flex; align-items: center; justify-content: center; font-weight: 500;">
+                <div style="text-align: center;">
+                    <span style="font-size: 3rem; opacity: 0.3;">[QR]</span><br>
+                    QR Code will appear here
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Manual Entry Box -->
+        <div class="card">
+            <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
+            <h3 style="margin-top: 0; color: var(--text-main);">Manual Attendance</h3>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Manually verify and mark attendance for a specific session.</p>
+            <div class="form-group">
+                <label class="form-label">Class Selection</label>
+                <select class="form-control" id="manual_class_select">
+                    <option value="">Select Class</option>
+                    {% for class in classes %}
+                        <option value="{{ class.id }}">{{ class.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <select class="form-control" id="manual_subject_select">
+                    <option value="">Select Subject</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Session Date</label>
+                <input type="date" class="form-control" id="manual_date" value="{% now 'Y-m-d' %}">
+            </div>
+            <button class="btn-primary-lg" style="background: white; color: var(--primary); border: 2px solid var(--primary); padding: 12px;" onclick="loadRoster()">Load Student Roster</button>
+            <div id="roster_container" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const classSubjects = {
+        {% for class in classes %}
+            "{{ class.id }}": [
+                {% for subject in class.subjects.all %}
+                    {"id": "{{ subject.id }}", "name": "{{ subject.name }}"},
+                {% endfor %}
+            ],
+        {% endfor %}
+    };
+
+    function updateSubjects(classSelectId, subjectSelectId) {
+        const classId = document.getElementById(classSelectId).value;
+        const subjectSelect = document.getElementById(subjectSelectId);
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        if (classId && classSubjects[classId]) {
+            classSubjects[classId].forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub.id;
+                opt.textContent = sub.name;
+                subjectSelect.appendChild(opt);
+            });
+        }
+    }
+
+    document.getElementById('qr_class_select').addEventListener('change', () => updateSubjects('qr_class_select', 'qr_subject_select'));
+    document.getElementById('manual_class_select').addEventListener('change', () => updateSubjects('manual_class_select', 'manual_subject_select'));
+
+    function loadRoster() {
+        const classId = document.getElementById('manual_class_select').value;
+        const subjectId = document.getElementById('manual_subject_select').value;
+        const date = document.getElementById('manual_date').value;
+        
+        if (!classId || !subjectId) {
+            alert('Please select class and subject');
+            return;
+        }
+
+        // Fetch roster via AJAX
+        fetch(`/faculty/get-roster/?class_id=${classId}&subject_id=${subjectId}&date=${date}`)
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('roster_container').innerHTML = html;
+            });
+    }
+</script>
+{% endblock %}
